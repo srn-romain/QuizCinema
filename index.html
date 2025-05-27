@@ -1181,24 +1181,9 @@
                 const doc = new jsPDF();
 
                 // PDF style based on options
-                let primaryColor, secondaryColor, bgColor;
-                switch (shareOptions.style) {
-                    case 'modern':
-                        primaryColor = [99, 102, 241]; // indigo-500
-                        secondaryColor = [124, 58, 237]; // purple-600
-                        bgColor = [31, 41, 55]; // gray-800
-                        break;
-                    case 'classic':
-                        primaryColor = [55, 65, 81]; // gray-700
-                        secondaryColor = [17, 24, 39]; // gray-900
-                        bgColor = [31, 41, 55]; // gray-800
-                        break;
-                    case 'cinema':
-                        primaryColor = [234, 88, 12]; // orange-600
-                        secondaryColor = [220, 38, 38]; // red-600
-                        bgColor = [31, 41, 55]; // gray-800
-                        break;
-                }
+                let primaryColor = [99, 102, 241]; // indigo-500
+                let secondaryColor = [124, 58, 237]; // purple-600
+                let bgColor = [31, 41, 55]; // gray-800
 
                 // Add colored background
                 doc.setFillColor(bgColor[0], bgColor[1], bgColor[2]);
@@ -1207,83 +1192,93 @@
                 // Title
                 doc.setFontSize(24);
                 doc.setTextColor(255, 255, 255);
-                doc.text('My Cinema & Series Quiz Score', 105, 20, { align: 'center' });
+                doc.text('Mon Score Quiz Cinéma & Séries', 105, 20, { align: 'center' });
 
                 // Decorative line
                 doc.setDrawColor(primaryColor[0], primaryColor[1], primaryColor[2]);
                 doc.setLineWidth(1);
                 doc.line(50, 25, 160, 25);
 
+                // Initialiser la position y
+                let yPosition = 40;
+
                 // Score
                 if (shareOptions.score) {
                     doc.setFontSize(36);
                     doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
-                    doc.text(`${score} points`, 105, 50, { align: 'center' });
+                    doc.text(`${score} points`, 105, yPosition, { align: 'center' });
+                    yPosition += 30;
                 }
 
                 // Statistics
                 if (shareOptions.stats) {
                     doc.setFontSize(14);
                     doc.setTextColor(255, 255, 255);
-                    doc.text('Statistics:', 30, 70);
+                    doc.text('Statistiques:', 30, yPosition);
+                    yPosition += 10;
 
                     const avgTime = totalTime / shuffledQuestions.length;
 
                     doc.setFillColor(bgColor[0], bgColor[1], bgColor[2]);
-                    doc.roundedRect(30, 75, 80, 30, 3, 3, 'F');
+                    doc.roundedRect(30, yPosition, 80, 30, 3, 3, 'F');
                     doc.setTextColor(200, 200, 200);
-                    doc.text(`Correct answers:`, 35, 85);
+                    doc.text(`Réponses correctes:`, 35, yPosition + 10);
                     doc.setTextColor(255, 255, 255);
-                    doc.text(`${correctAnswers}/${shuffledQuestions.length}`, 35, 95);
+                    doc.text(`${correctAnswers}/${shuffledQuestions.length}`, 35, yPosition + 20);
 
-                    doc.roundedRect(120, 75, 80, 30, 3, 3, 'F');
+                    doc.roundedRect(120, yPosition, 80, 30, 3, 3, 'F');
                     doc.setTextColor(200, 200, 200);
-                    doc.text(`Average time:`, 125, 85);
+                    doc.text(`Temps moyen:`, 125, yPosition + 10);
                     doc.setTextColor(255, 255, 255);
-                    doc.text(`${avgTime.toFixed(1)} seconds`, 125, 95);
+                    doc.text(`${avgTime.toFixed(1)} secondes`, 125, yPosition + 20);
+
+                    yPosition += 40;
                 }
 
                 // Badges
                 if (shareOptions.badges && unlockedBadges.length > 0) {
                     doc.setFontSize(14);
                     doc.setTextColor(255, 255, 255);
-                    doc.text('Earned Badges:', 30, 120);
+                    doc.text('Badges obtenus:', 30, yPosition);
+                    yPosition += 10;
 
                     let x = 30;
-                    let y = 130;
+                    let badgeY = yPosition;
 
                     unlockedBadges.forEach((badge, index) => {
                         if (index % 4 === 0 && index !== 0) {
                             x = 30;
-                            y += 30;
+                            badgeY += 30;
                         }
 
                         // Badge icon
                         doc.setFontSize(16);
                         doc.setTextColor(secondaryColor[0], secondaryColor[1], secondaryColor[2]);
-                        doc.text(`• ${badge.title}`, x, y);
+                        doc.text(`• ${badge.title}`, x, badgeY);
 
                         x += 45;
                     });
+
+                    yPosition = badgeY + 30;
                 }
 
                 // Custom message
                 if (shareOptions.message) {
                     doc.setFontSize(12);
                     doc.setTextColor(200, 200, 200);
-                    doc.text(shareOptions.message, 30, y + 30, { maxWidth: 150 });
+                    doc.text(shareOptions.message, 30, yPosition, { maxWidth: 150 });
                 }
 
                 // Footer
                 doc.setFontSize(10);
                 doc.setTextColor(150, 150, 150);
-                doc.text('Generated with Cinema & Series Quiz', 105, 280, { align: 'center' });
+                doc.text('Généré avec Quiz Cinéma & Séries', 105, 280, { align: 'center' });
 
                 // Save PDF
-                doc.save(`Cinema-Series-Quiz-Score-${score}.pdf`);
+                doc.save(`Quiz-Cinema-Series-Score-${score}.pdf`);
             } catch (error) {
-                console.error('Error generating PDF:', error);
-                alert('There was an error generating the PDF. Please try again.');
+                console.error('Erreur lors de la génération du PDF:', error);
+                alert('Une erreur est survenue lors de la génération du PDF. Veuillez réessayer.');
             }
         }
 
